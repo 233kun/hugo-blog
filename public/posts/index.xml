@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Posts on 233kun</title>
+    <link>http://localhost:1313/posts/</link>
+    <description>Recent content in Posts on 233kun</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Tue, 02 Sep 2025 16:39:33 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>WPS在Docker里使用遇到的坑</title>
+      <link>http://localhost:1313/posts/wps-in-docker/</link>
+      <pubDate>Tue, 02 Sep 2025 16:39:33 +0800</pubDate>
+      <guid>http://localhost:1313/posts/wps-in-docker/</guid>
+      <description>&lt;p&gt;WPS Office 配合pywpsrpc可以实现一些自动化的功能，比如服务端自动化文档转换。然而，WPS 本质上是一个桌面级办公软件，依赖图形界面和用户配置，直接在无 GUI 的 Docker 容器中运行会出现各种错误。&lt;/p&gt;&#xA;&lt;h2 id=&#34;docker缺少图形界面&#34;&gt;Docker缺少图形界面&lt;/h2&gt;&#xA;&lt;p&gt;Docker绝大多数基础镜像是没有图形界面的，运行WPS需要图形界面，在Docker里使用我试了几款低占用的图形界面方案，X server, XFCE, LXDE, LXQT, 最终选择了LXQT，LXQT在Docker里使用遇到奇怪的问题的概率最小而且占用也很低。&lt;/p&gt;&#xA;&lt;pre tabindex=&#34;0&#34;&gt;&lt;code&gt;RUN apt-get update &amp;amp;&amp;amp; apt-get install -y \&#xA;  lxqt x11vnc xvfb dbus-x11 &#xA;&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;xvfb用于无头模式下启动WPS，下文会使用到&lt;/p&gt;&#xA;&lt;h2 id=&#34;同意eula和切换multi-component-mode&#34;&gt;同意EULA和切换multi-component mode&lt;/h2&gt;&#xA;&lt;p&gt;写一个&lt;code&gt;stath.sh&lt;/code&gt;启动脚本，用于启动的时候通过修改WPS的配置文件同意EULA和切换到 muti-component mode 以及其他的启动事项&lt;/p&gt;&#xA;&lt;pre tabindex=&#34;0&#34;&gt;&lt;code&gt;timeout 3 xvfb-run wps # 第一次使用WPS生成conf文件&#xA;# 同意EULA&#xA;echo &amp;#34;common\AcceptedEULA=true&amp;#34; &amp;gt;&amp;gt;/root/.config/Kingsoft/Office.conf&#xA;echo &amp;#34;common\UserInfo\ACUPI=true&amp;#34; &amp;gt;&amp;gt;/root/.config/Kingsoft/Office.conf&#xA;# 切换到multi-component mode模式&#xA;echo &amp;#34;wpsoffice\Application%20Settings\AppComponentMode=prome_independ&amp;#34; &amp;gt;&amp;gt;/root/.config/Kingsoft/Office.conf&#xA;echo &amp;#34;wpsoffice\Application%20Settings\AppComponentModeInstall=prome_independ&amp;#34; &amp;gt;&amp;gt;/root/.config/Kingsoft/Office.conf&#xA;timeout 3 xvfb-run wps # 再次打开WPS，让WPS补充其他的conf&#xA;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&#34;无法使用wps-pdf&#34;&gt;无法使用WPS PDF&lt;/h2&gt;&#xA;&lt;p&gt;WPS预览PDF和Word转PDF都需要用到WPS PDF，缺少libtiff.so.5会无法打开使用&lt;/p&gt;&#xA;&lt;pre tabindex=&#34;0&#34;&gt;&lt;code&gt;RUN apt-get update &amp;amp;&amp;amp; apt-get install libtiff6 \ &#xA;&amp;amp;&amp;amp; ln -sv /usr/lib/x86_64-linux-gnu/libtiff.so.6 /usr/lib/x86_64-linux-gnu/libtiff.so.5 \&#xA;&amp;amp;&amp;amp; ldconfig&#xA;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&#34;pywpsrpc正常调用wps&#34;&gt;pywpsrpc正常调用WPS&lt;/h2&gt;&#xA;&lt;p&gt;Python应用需要使用xvfb运行才能正常调用WPS&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
